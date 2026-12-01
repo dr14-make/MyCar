@@ -1,0 +1,56 @@
+"""
+Step 2 starter: camera and radar range against the true lead-car gap. `front_end` samples the
+gap at 30 Hz, `pixel_noise` adds seeded 1 px noise per frame, and `camera` turns both into a
+pixel row and a range. Write the two TODO equations in `Step2CameraCore`.
+"""
+component Step2CameraScene
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(period = 1.0 / 30.0) {^front_end}
+  pixel_noise = DiscreteComponents.NormalNoise(sigma = 1.0, seed = 3) {^pixel_noise}
+  camera = Step2CameraCore(f = 1100.0, h = 1.22, drop_start = 0.0, drop_stop = 0.0) {^camera}
+relations
+  connect(scene.gap, radar.target_range, front_end.target_range) {^id6}
+  connect(scene.gap_rate, radar.target_range_rate) {^id7}
+  connect(front_end.sampled_range, camera.target_range) {^id8}
+  connect(front_end.sampled_time, camera.time_in) {^id9}
+  connect(pixel_noise.y, camera.pixel_noise) {^id10}
+metadata {
+  "Dyad": {
+    "icons": {
+      "default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"
+    }
+  },
+  "_links": {
+    "scene": {
+      "Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 550, "y2": 750}}}
+    },
+    "radar": {
+      "Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 550, "y2": 750}}}
+    },
+    "front_end": {
+      "Dyad": {"placement": {"diagram": {"x1": 380, "x2": 550, "y1": 100, "y2": 350}}}
+    },
+    "pixel_noise": {
+      "Dyad": {"placement": {"diagram": {"x1": 590, "x2": 670, "y1": 400, "y2": 480}}}
+    },
+    "camera": {
+      "Dyad": {"placement": {"diagram": {"x1": 700, "x2": 900, "y1": 75, "y2": 375}}}
+    },
+    "id6": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [{"x": 320, "y": 150}], "E": 3}
+        ],
+        "junctions": [{"x": 320, "y": 610}]
+      }
+    },
+    "id7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 740, "y": 440}], "E": 2}]}}
+  }
+}
+end

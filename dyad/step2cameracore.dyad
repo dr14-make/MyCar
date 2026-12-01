@@ -1,0 +1,41 @@
+"Step 2 camera core: replace the two placeholder equations in `relations`."
+component Step2CameraCore@[input clk extends Discrete]
+  target_range = Dyad.RealInput@[clk]() {^target_range}
+  pixel_noise = Dyad.RealInput@[clk]() {^pixel_noise}
+  "Sampled simulation time"
+  time_in = Dyad.RealInput@[clk]() {^time_in}
+  pixel_row = Dyad.RealOutput@[clk]() {^pixel_row}
+  range = Dyad.RealOutput@[clk]() {^range}
+  sample_time = Dyad.RealOutput@[clk]() {^sample_time}
+  valid = Dyad.RealOutput@[clk]() {^valid}
+  parameter f::Real = 1100.0
+  parameter h::Dyad.Length = 1.22
+  parameter drop_start::Dyad.Time = 0.0
+  parameter drop_stop::Dyad.Time = 0.0
+relations
+  # TODO: project the sampled gap onto the image and add the sampled pixel noise.
+  pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
+  # TODO: recover range from the noisy pixel row.
+  range@clk = f * h / max(pixel_row@clk, 1.0)
+  sample_time@clk = time_in@clk
+  valid@clk = ifelse(pixel_row@clk <= 1.0 or (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraCore.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 225, "y2": 275}}}},
+    "pixel_noise": {
+      "Dyad": {
+        "placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}
+      }
+    },
+    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 725, "y2": 775}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 225, "y2": 275}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 400}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 475, "y2": 525}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 725, "y2": 775}}}}
+  }
+}
+end
