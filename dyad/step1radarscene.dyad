@@ -1,0 +1,23 @@
+"""
+Hands-on 07 step 1 starter: the lead-car scene with the radar wired to it. Run it and plot
+`radar.range` against `scene.gap`, then change the radar's `seed` and run again.
+"""
+component Step1RadarScene
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor(seed = 1) {^radar}
+relations
+  connect(scene.gap, radar.target_range) {^id3}
+  connect(scene.gap_rate, radar.target_range_rate) {^id4}
+metadata {
+  "_links": {
+    "scene": {
+      "Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 400, "y2": 600}}}
+    },
+    "radar": {
+      "Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 400, "y2": 600}}}
+    },
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
