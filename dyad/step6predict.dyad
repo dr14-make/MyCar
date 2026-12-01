@@ -1,0 +1,60 @@
+"""
+Hands-on 07 step 6b: the predict step to write. As shipped it only holds the previous estimate.
+Replace the five equations marked below with the constant-rate predict and its covariance.
+"""
+component Step6Predict@[input clk extends Discrete]
+  gap_in = Dyad.RealInput@[clk]() {^gap_in}
+  rate_in = Dyad.RealInput@[clk]() {^rate_in}
+  p11_in = Dyad.RealInput@[clk]() {^p11_in}
+  p12_in = Dyad.RealInput@[clk]() {^p12_in}
+  p22_in = Dyad.RealInput@[clk]() {^p22_in}
+  gap = Dyad.RealOutput@[clk]() {^gap}
+  rate = Dyad.RealOutput@[clk]() {^rate}
+  p11 = Dyad.RealOutput@[clk]() {^p11}
+  p12 = Dyad.RealOutput@[clk]() {^p12}
+  p22 = Dyad.RealOutput@[clk]() {^p22}
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Gap estimate before the first tick"
+  parameter gap0::Dyad.Length = 60.0
+  "Gap-rate estimate before the first tick"
+  parameter rate0::Dyad.Velocity = 0.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Gap-rate variance before the first tick"
+  parameter p22_0::Real = 25.0
+  "Filter tick, taken from the clock"
+  structural parameter Ts::Real = SampleTime()
+relations
+  initial gap_in@(clk-1) = gap0
+  initial rate_in@(clk-1) = rate0
+  initial p11_in@(clk-1) = p11_0
+  initial p12_in@(clk-1) = 0.0
+  initial p22_in@(clk-1) = p22_0
+  # Step 6b: replace these five equations with the predict step.
+  gap@clk = gap_in@(clk-1) + Ts * rate_in@(clk-1)
+  rate@clk = rate_in@(clk-1)
+  p11@clk = p11_in@(clk-1) + 2 * Ts * p12_in@(clk-1) + Ts^2 * p22_in@(clk-1) + q * Ts^3 / 3
+  p12@clk = p12_in@(clk-1) + Ts * p22_in@(clk-1) + q * Ts^2 / 2
+  p22@clk = p22_in@(clk-1) + q * Ts
+metadata {
+  "Dyad": {
+    "icons": {
+      "default": "dyad://VehicleSystemsComponents/Vehicle/Perception/KalmanPredict.svg"
+    },
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
+  }
+}
+end
