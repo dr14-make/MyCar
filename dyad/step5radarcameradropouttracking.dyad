@@ -1,0 +1,66 @@
+"Step 5 starter: set the camera dropout window and plot sqrt(tracker.p11)."
+component Step5RadarCameraDropoutTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(drop_start = 12.0, drop_stop = 14.5) {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^id5}
+  connect(scene.gap_rate, radar.target_range_rate) {^id6}
+  connect(radar.range, tracker.range) {^id7}
+  connect(radar.sample_time, tracker.sample_time) {^id8}
+  connect(radar.valid, tracker.valid) {^id9}
+  connect(camera.pixel_row, tracker.pixel_row) {^id10}
+  connect(camera.sample_time, tracker.camera_sample_time) {^id11}
+  connect(camera.valid, tracker.camera_valid) {^id12}
+metadata {
+  "Dyad": {
+    "icons": {
+      "default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"
+    }
+  },
+  "_links": {
+    "scene": {
+      "Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}
+    },
+    "radar": {
+      "Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}
+    },
+    "camera": {
+      "Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 550, "y2": 750}}}
+    },
+    "tracker": {
+      "Dyad": {"placement": {"diagram": {"x1": 740, "x2": 980, "y1": 200, "y2": 800}}}
+    },
+    "id5": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [{"x": 320, "y": 610}], "E": 3}
+        ],
+        "junctions": [{"x": 320, "y": 210}]
+      }
+    },
+    "id6": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id7": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 180}, {"x": 700, "y": 344}], "E": 2}]}
+    },
+    "id8": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 272}, {"x": 670, "y": 416}], "E": 2}]}
+    },
+    "id9": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 318}, {"x": 640, "y": 488}], "E": 2}]}
+    },
+    "id10": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 590}, {"x": 700, "y": 572}], "E": 2}]}
+    },
+    "id11": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 650}, {"x": 670, "y": 644}], "E": 2}]}
+    },
+    "id12": {
+      "Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 710}, {"x": 640, "y": 716}], "E": 2}]}
+    }
+  }
+}
+end
