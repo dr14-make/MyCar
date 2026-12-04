@@ -1,0 +1,67 @@
+"""
+Hands-on 07 step 6b: the radar range update to write. As shipped its gains are fixed numbers,
+`k1_fixed = 1` and `k2_fixed = 0`: the gap jumps to each fresh radar sample. Replace them with
+the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar sample, else 0.
+"""
+component Step6RangeUpdate@[input clk extends Discrete]
+  gap_in = Dyad.RealInput@[clk]() {^gap_in}
+  rate_in = Dyad.RealInput@[clk]() {^rate_in}
+  p11_in = Dyad.RealInput@[clk]() {^p11_in}
+  p12_in = Dyad.RealInput@[clk]() {^p12_in}
+  p22_in = Dyad.RealInput@[clk]() {^p22_in}
+  "Measured range"
+  z = Dyad.RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = Dyad.RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = Dyad.RealInput@[clk]() {^valid}
+  gap = Dyad.RealOutput@[clk]() {^gap}
+  rate = Dyad.RealOutput@[clk]() {^rate}
+  p11 = Dyad.RealOutput@[clk]() {^p11}
+  p12 = Dyad.RealOutput@[clk]() {^p12}
+  p22 = Dyad.RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Dyad.Length = 0.4
+  "Fixed gap gain, in place of the Kalman gain k1"
+  parameter k1_fixed::Real = 1.0
+  "Fixed rate gain [1/s], in place of the Kalman gain k2"
+  parameter k2_fixed::Real = 0.0
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  variable S::Real
+  variable k1::Real
+  variable k2::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  # Step 6b: replace the fixed gains in these five equations with the Kalman gains.
+  S@clk = p11_in@clk + sigma^2
+  k1@clk = s@clk * p11_in@clk / S@clk
+  k2@clk = s@clk * p12_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * (z@clk - gap_in@clk)
+  rate@clk = rate_in@clk + k2@clk * (z@clk - gap_in@clk)
+  p11@clk = (1 - k1@clk) * p11_in@clk
+  p12@clk = (1 - k1@clk) * p12_in@clk
+  p22@clk = p22_in@clk - k2@clk * p12_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/HandsOn/Step6RangeUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
+  }
+}
+end

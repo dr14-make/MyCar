@@ -1,0 +1,169 @@
+"""
+Hands-on 07 step 6b starter: the scene and the radar feeding the predict and the update you
+write, wired as `Perception.RadarTracker`. Radar samples cross to the 100 Hz filter clock
+through the `Latest` blocks, and the holds keep the estimate between ticks. Until you write the
+predict and the update, `hold_gap.y` is the last radar sample, held.
+"""
+component Step6WriteFilter
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  clock = DiscreteComponents.PeriodicClock(dt = 0.01) {^clock}
+  latest_range = DiscreteComponents.Latest(init = 60.0) {^latest_range}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  predict = Step6Predict(q = 1.0, gap0 = 60.0, p11_0 = 100.0) {^predict}
+  radar_update = Step6RangeUpdate(sigma = 0.4) {^radar_update}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = 60.0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+relations
+  connect(scene.gap, radar.target_range) {^id12}
+  connect(scene.gap_rate, radar.target_range_rate) {^id13}
+  connect(radar.range, latest_range.u) {^id14}
+  connect(radar.sample_time, latest_time.u) {^id15}
+  connect(radar.valid, latest_valid.u) {^id16}
+  connect(latest_range.y, radar_update.z, clock.y) {^id17}
+  connect(latest_time.y, radar_update.sample_time) {^id18}
+  connect(latest_valid.y, radar_update.valid) {^id19}
+  connect(predict.gap, radar_update.gap_in) {^id20}
+  connect(predict.rate, radar_update.rate_in) {^id21}
+  connect(predict.p11, radar_update.p11_in) {^id22}
+  connect(predict.p12, radar_update.p12_in) {^id23}
+  connect(predict.p22, radar_update.p22_in) {^id24}
+  connect(radar_update.gap, predict.gap_in, hold_gap.u) {^id25}
+  connect(radar_update.rate, predict.rate_in, hold_rate.u) {^id26}
+  connect(radar_update.p11, predict.p11_in, hold_p11.u) {^id27}
+  connect(radar_update.p12, predict.p12_in) {^id28}
+  connect(radar_update.p22, predict.p22_in) {^id29}
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 0, "x2": 200, "y1": 750, "y2": 950}}}},
+    "radar": {
+      "Dyad": {"placement": {"diagram": {"x1": 280, "x2": 480, "y1": 750, "y2": 950}}}
+    },
+    "clock": {
+      "Dyad": {"placement": {"diagram": {"x1": 640, "x2": 670, "y1": 800, "y2": 830}}}
+    },
+    "latest_range": {
+      "Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 765, "y2": 795}}}
+    },
+    "latest_time": {
+      "Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 857, "y2": 887}}}
+    },
+    "latest_valid": {
+      "Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 903, "y2": 933}}}
+    },
+    "predict": {
+      "Dyad": {"placement": {"diagram": {"x1": 640, "x2": 790, "y1": 200, "y2": 700}}}
+    },
+    "radar_update": {
+      "Dyad": {"placement": {"diagram": {"x1": 880, "x2": 1030, "y1": 200, "y2": 700}}}
+    },
+    "hold_gap": {
+      "Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 282, "y2": 318}}}
+    },
+    "hold_rate": {
+      "Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 352, "y2": 388}}}
+    },
+    "hold_p11": {
+      "Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 422, "y2": 458}}}
+    },
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id15": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id17": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [{"x": 910, "y": 780}], "E": 2},
+          {"S": -1, "M": [{"x": 615, "y": 815}], "E": 3}
+        ],
+        "junctions": [{"x": 615, "y": 780}]
+      }
+    },
+    "id18": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 955, "y": 872}], "E": 2}]}},
+    "id19": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 1000, "y": 918}], "E": 2}]}},
+    "id20": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id21": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id22": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id23": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id24": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "id25": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {
+            "S": -1,
+            "M": [{"x": 1055, "y": 130}, {"x": 625, "y": 130}, {"x": 625, "y": 300}],
+            "E": 2
+          },
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 1055, "y": 300}]
+      }
+    },
+    "id26": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {
+            "S": -1,
+            "M": [{"x": 1067, "y": 115}, {"x": 613, "y": 115}, {"x": 613, "y": 370}],
+            "E": 2
+          },
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 1067, "y": 370}]
+      }
+    },
+    "id27": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {
+            "S": -1,
+            "M": [{"x": 1079, "y": 100}, {"x": 601, "y": 100}, {"x": 601, "y": 440}],
+            "E": 2
+          },
+          {"S": -1, "M": [], "E": 3}
+        ],
+        "junctions": [{"x": 1079, "y": 440}]
+      }
+    },
+    "id28": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 1091, "y": 510},
+              {"x": 1091, "y": 85},
+              {"x": 589, "y": 85},
+              {"x": 589, "y": 510}
+            ],
+            "E": 2
+          }
+        ]
+      }
+    },
+    "id29": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 1103, "y": 580},
+              {"x": 1103, "y": 70},
+              {"x": 577, "y": 70},
+              {"x": 577, "y": 580}
+            ],
+            "E": 2
+          }
+        ]
+      }
+    }
+  }
+}
+end
